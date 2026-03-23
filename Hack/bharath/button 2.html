@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hanging Swing Image</title>
+
+<style>
+body {
+    background: #111;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.hang {
+    width: 260px;
+    animation: swing 3s infinite ease-in-out;
+    transform-origin: top center;
+}
+
+@keyframes swing {
+    0% { transform: rotate(5deg); }
+    50% { transform: rotate(-5deg); }
+    100% { transform: rotate(5deg); }
+}
+</style>
+</head>
+<body>
+
+<img class="hang" src="moon.jpeg">
+
+</body>
+</html>
+===============================================
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Floating Highlight</title>
+
+<style>
+body {
+    background: #000;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.wrapper {
+    padding: 20px;
+    border-radius: 20px;
+    background: radial-gradient(circle, #00aaff33, transparent);
+    animation: pulse 3s infinite;
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 10px #00ccff; }
+    100% { box-shadow: 0 0 40px #00ccff; }
+}
+
+img {
+    width: 250px;
+    animation: float 3s infinite ease-in-out;
+}
+
+@keyframes float {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+    100% { transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+    <img src="your-image.jpg">
+</div>
+
+</body>
+</html>
+
+

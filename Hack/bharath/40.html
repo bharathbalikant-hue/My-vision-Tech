@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hackathon Buttons</title>
+<style>
+    body {
+        background: #0f0f0f;
+        font-family: Arial, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 30px;
+        padding: 40px;
+        color: white;
+    }
+    h2 { margin-bottom: -10px; }
+
+    /* COMMON BUTTON STYLE */
+    button {
+        padding: 12px 28px;
+        border: none;
+        cursor: pointer;
+        font-size: 18px;
+        border-radius: 10px;
+    }
+
+    /* 1 — HACKATHON NEON GLOW BUTTON */
+    .neon {
+        background: #111;
+        color: #0affff;
+        border: 2px solid #0affff;
+        text-shadow: 0 0 8px #0affff;
+        box-shadow: 0 0 15px #0affff;
+        transition: 0.3s;
+    }
+    .neon:hover {
+        box-shadow: 0 0 30px #0affff;
+    }
+
+    /* 2 — GLITCH BUTTON */
+    .glitch {
+        position: relative;
+        background: #ff0066;
+        color: white;
+        overflow: hidden;
+    }
+    .glitch:after, .glitch:before {
+        content: attr(data-text);
+        position: absolute;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        top: 0;
+    }
+    .glitch:before {
+        left: 2px;
+        text-shadow: -2px 0 #00ffe7;
+        animation: glitch 0.7s infinite;
+    }
+    .glitch:after {
+        left: -2px;
+        text-shadow: 2px 0 #ff00c8;
+        animation: glitch 0.7s infinite reverse;
+    }
+    @keyframes glitch {
+        0% { clip-path: inset(10% 0 30% 0); }
+        20% { clip-path: inset(40% 0 20% 0); }
+        40% { clip-path: inset(20% 0 40% 0); }
+        60% { clip-path: inset(30% 0 10% 0); }
+        80% { clip-path: inset(0 0 50% 0); }
+        100% { clip-path: inset(10% 0 30% 0); }
+    }
+
+    /* 3 — CYBERPUNK BORDER SWIPE */
+    .cyber {
+        color: #fff;
+        background: transparent;
+        border: 2px solid #f0f;
+        position: relative;
+        overflow: hidden;
+    }
+    .cyber::before {
+        content: "";
+        position: absolute;
+        width: 0;
+        height: 100%;
+        background: #f0f;
+        top: 0;
+        left: 0;
+        transition: 0.4s;
+        z-index: -1;
+    }
+    .cyber:hover::before {
+        width: 100%;
+    }
+
+    /* 4 — RIPPLE BUTTON */
+    .ripple {
+        position: relative;
+        background: #007bff;
+        color: white;
+        overflow: hidden;
+    }
+    .ripple span {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.5);
+        transform: scale(0);
+        animation: rippleEffect 0.6s linear;
+    }
+    @keyframes rippleEffect {
+        to { transform: scale(4); opacity: 0; }
+    }
+
+    /* 5 — 3D PRESS DOWN BUTTON */
+    .press {
+        background: #ffbb00;
+        color: #222;
+        box-shadow: 0 8px #cc9900;
+        transition: 0.1s;
+    }
+    .press:active {
+        transform: translateY(8px);
+        box-shadow: 0 0 #cc9900;
+    }
+
+    /* 6 — MATRIX RAIN BUTTON */
+    .matrix {
+        background: black;
+        color: #00ff00;
+        border: 2px solid #00ff00;
+        overflow: hidden;
+        position: relative;
+    }
+    .matrix::after {
+        content: "0101010100101010";
+        position: absolute;
+        top: -30px;
+        left: 0;
+        width: 100%;
+        color: #00ff00;
+        opacity: 0.4;
+        animation: matrixFall 1s linear infinite;
+    }
+    @keyframes matrixFall {
+        to { top: 40px; opacity: 0; }
+    }
+
+    /* 7 — GRADIENT FLOAT BUTTON */
+    .float {
+        background: linear-gradient(45deg,#ff7eb3,#ff758c,#ff7eb3);
+        color: white;
+        animation: float 2s infinite ease-in-out;
+    }
+    @keyframes float {
+        0%,100%{ transform: translateY(0); }
+        50%{ transform: translateY(-6px); }
+    }
+
+    /* 8 — HOVER SWIPE TEXT BUTTON */
+    .swipe {
+        background: #101010;
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+    }
+    .swipe::before {
+        content: "→";
+        position: absolute;
+        left: -40px;
+        top: 50%;
+        transform: translateY(-50%);
+        transition: 0.3s;
+    }
+    .swipe:hover::before {
+        left: 10px;
+    }
+
+    /* 9 — LOADING DOTS BUTTON */
+    .loading {
+        background: #222;
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+    .loading .dots {
+        display: inline-block;
+        margin-left: 5px;
+        animation: dots 1s infinite;
+    }
+    @keyframes dots {
+        0% { content: ""; }
+        33% { content: "."; }
+        66% { content: ".."; }
+        100%{ content: "..."; }
+    }
+
+    /* 10 — FIRE GLOW BUTTON */
+    .fire {
+        background: #ff4500;
+        color: #fff;
+        box-shadow: 0 0 15px #ff4500;
+        animation: fireGlow 1.2s infinite alternate;
+    }
+    @keyframes fireGlow {
+        from { box-shadow: 0 0 10px #ff4500; }
+        to { box-shadow: 0 0 25px #ffa200; }
+    }
+    /* 11 — HOLOGRAM SCAN BUTTON */
+.holo {
+    background: #000;
+    color: #00eaff;
+    border: 2px solid #00eaff;
+    position: relative;
+    overflow: hidden;
+    text-transform: uppercase;
+}
+.holo::after {
+    content: "";
+    position: absolute;
+    width: 200%;
+    height: 3px;
+    background: #00eaff;
+    top: -10px;
+    left: -50%;
+    animation: scan 2s infinite linear;
+}
+@keyframes scan {
+    0% { top: -10px; }
+    100% { top: 100%; }
+}
+
+/* 12 — LASER BORDER ANIMATION */
+.laser {
+    background: transparent;
+    color: #ff0099;
+    border: 2px solid #ff0099;
+    position: relative;
+}
+.laser::before {
+    content: "";
+    position: absolute;
+    width: 0%;
+    height: 2px;
+    background: #ff0099;
+    top: -2px;
+    left: 0;
+    animation: laserMove 2s infinite alternate;
+}
+@keyframes laserMove {
+    0% { width: 0%; }
+    100% { width: 100%; }
+}
+
+/* 13 — METAL SHINE BUTTON */
+.shine {
+    background: #555;
+    color: white;
+    position: relative;
+    overflow: hidden;
+}
+.shine::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -60%;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, #ffffff88, transparent);
+    animation: shineMove 1.2s infinite;
+}
+@keyframes shineMove {
+    0% { left: -60%; }
+    100% { left: 120%; }
+}
+
+/* 14 — GRAVITY BUTTON */
+.gravity {
+    background: #222;
+    color: #00ff9d;
+    border: 2px solid #00ff9d;
+    transition: 0.3s;
+}
+.gravity:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 10px 20px #00ff9d55;
+}
+
+/* 15 — PULSE RING BUTTON */
+.pulse {
+    position: relative;
+    background: #8a2be2;
+    color: white;
+}
+.pulse::after {
+    content: "";
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    border-radius: 10px;
+    border: 2px solid #8a2be2;
+    top: 0;
+    left: 0;
+    animation: pulseRing 1.4s infinite ease-out;
+    opacity: 0;
+}
+@keyframes pulseRing {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(1.5); opacity: 0; }
+}
+
+/* 16 — GLASSMORPHISM BUTTON */
+.glass {
+    backdrop-filter: blur(8px);
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.4);
+    color: white;
+    transition: 0.3s;
+}
+.glass:hover {
+    background: rgba(255,255,255,0.3);
+}
+
+/* 17 — WIREFRAME BUTTON */
+.wire {
+    background: transparent;
+    color: #0aff0a;
+    border: 2px dashed #0aff0a;
+    transition: 0.3s;
+}
+.wire:hover {
+    border-style: solid;
+    box-shadow: 0 0 15px #0aff0a;
+}
+
+/* 18 — BUBBLE POP BUTTON */
+.bubble {
+    background: #ff00aa;
+    color: white;
+    position: relative;
+    overflow: hidden;
+}
+.bubble:hover {
+    animation: pop 0.3s ease-out;
+}
+@keyframes pop {
+    50% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+}
+
+/* 19 — ELECTRIC SPARK BUTTON */
+.spark {
+    background: #000;
+    border: 2px solid #ffe600;
+    color: #ffe600;
+    position: relative;
+}
+.spark:hover {
+    text-shadow: 0 0 8px #ffe600;
+    box-shadow: 0 0 20px #ffe600;
+}
+
+/* 20 — EARTHQUAKE BUTTON */
+.shakeBtn {
+    background: #ff4444;
+    color: white;
+    border: none;
+}
+.shakeBtn:hover {
+    animation: quake 0.4s ease-in-out;
+}
+@keyframes quake {
+    0% { transform: translate(0); }
+    25% { transform: translate(2px, -2px); }
+    50% { transform: translate(-2px, 2px); }
+    75% { transform: translate(2px, 2px); }
+    100% { transform: translate(0); }
+}
+/* 21 — LIQUID BUTTON */
+.liquid {
+    background: #0055ff;
+    color: white;
+    border: none;
+    position: relative;
+    overflow: hidden;
+}
+.liquid::before {
+    content: "";
+    position: absolute;
+    width: 200%;
+    height: 200%;
+    top: -50%;
+    left: -50%;
+    background: radial-gradient(circle, #66a3ff 10%, transparent 60%);
+    animation: liquidMove 3s infinite;
+}
+@keyframes liquidMove {
+    0% { transform: translate(0, 0); }
+    50% { transform: translate(30px, 30px); }
+    100% { transform: translate(0, 0); }
+}
+
+/* 22 — VAPOR BUTTON */
+.vapor {
+    background: #222;
+    color: #fff;
+    border: 2px solid #ccc;
+    position: relative;
+}
+.vapor:hover {
+    color: #0ff;
+    border-color: #0ff;
+}
+.vapor::after {
+    content: "";
+    position: absolute;
+    top: -10px;
+    left: 0;
+    width: 100%;
+    height: 10px;
+    background: linear-gradient(transparent, #0ff66e);
+    opacity: 0;
+    animation: vaporRise 1.5s infinite;
+}
+@keyframes vaporRise {
+    0% { top: 100%; opacity: 0.3; }
+    100% { top: -10px; opacity: 0; }
+}
+
+/* 23 — SONIC SPEED BUTTON */
+.sonic {
+    background: #0077ff;
+    color: #fff;
+    overflow: hidden;
+    position: relative;
+}
+.sonic:hover {
+    animation: sonicBoost 0.3s linear;
+}
+@keyframes sonicBoost {
+    0% { transform: skewX(0deg); }
+    50% { transform: skewX(20deg); }
+    100% { transform: skewX(0deg); }
+}
+
+/* 24 — PARTICLE EXPLOSION BUTTON */
+.particles {
+    background: #ff0066;
+    color: white;
+    position: relative;
+}
+.particles span {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: white;
+    border-radius: 50%;
+    transform: scale(0);
+    animation: explode 0.6s forwards;
+}
+@keyframes explode {
+    to { transform: scale(4); opacity: 0; }
+}
+
+/* 25 — SWIRL BUTTON */
+.swirl {
+    background: #000;
+    color: #0ff;
+    border: 2px solid #0ff;
+    position: relative;
+    overflow: hidden;
+}
+.swirl::after {
+    content: "";
+    position: absolute;
+    width: 200%;
+    height: 200%;
+    border-radius: 50%;
+    top: -50%;
+    left: -50%;
+    background: rgba(0,255,255,0.1);
+    animation: swirlMove 4s infinite linear;
+}
+@keyframes swirlMove {
+    100% { transform: rotate(360deg); }
+}
+
+/* 26 — RETRO ARCADE BUTTON */
+.arcade {
+    background: #000;
+    color: #00ff00;
+    border: 2px solid #00ff00;
+    font-family: monospace;
+    text-shadow: 0 0 5px #00ff00;
+    animation: blink 0.7s infinite;
+}
+@keyframes blink {
+    50% { opacity: 0.4; }
+}
+
+/* 27 — DUAL COLOR SLIDE BUTTON */
+.dual {
+    background: linear-gradient(90deg, #ff0044, #5500ff);
+    color: white;
+    transition: 0.4s;
+}
+.dual:hover {
+    background: linear-gradient(90deg, #5500ff, #ff0044);
+}
+
+/* 28 — SHATTER BUTTON */
+.shatter {
+    background: #9900ff;
+    color: white;
+    position: relative;
+    overflow: hidden;
+}
+.shatter:active {
+    animation: smash 0.4s;
+}
+@keyframes smash {
+    0% { transform: scale(1); }
+    50% { transform: scale(0.7) rotate(10deg); }
+    100% { transform: scale(1); }
+}
+
+/* 29 — GALAXY BUTTON */
+.galaxy {
+    background: radial-gradient(circle, #310060, #000);
+    color: #fff;
+    box-shadow: 0 0 20px #9400ff;
+    animation: galaxyGlow 2.5s infinite;
+}
+@keyframes galaxyGlow {
+    50% { box-shadow: 0 0 35px #ff00ff; }
+}
+
+/* 30 — FUTURISTIC OUTLINE BUTTON */
+.foutline {
+    background: transparent;
+    color: #0ff;
+    border: 2px solid #0ff;
+    position: relative;
+}
+.foutline:hover {
+    box-shadow: 0 0 15px #0ff;
+    text-shadow: 0 0 10px #0ff;
+}
+
+/* 31 — MAGNETIC BUTTON */
+.magnetic {
+    background: #333;
+    color: white;
+    position: relative;
+}
+.magnetic:hover {
+    transform: scale(1.1);
+}
+
+/* 32 — WAVE BUTTON */
+.wave {
+    background: #0044ff;
+    color: #fff;
+    overflow: hidden;
+    position: relative;
+}
+.wave::after {
+    content: "";
+    position: absolute;
+    width: 200%;
+    height: 20px;
+    bottom: 0;
+    left: -50%;
+    background: rgba(255,255,255,0.4);
+    animation: waveMove 1.5s infinite;
+}
+@keyframes waveMove {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(50%); }
+}
+
+/* 33 — HI-TECH SCANNER BUTTON */
+.scanner {
+    background: #111;
+    color: #0ff;
+    border: 1px solid #0ff;
+    position: relative;
+}
+.scanner::after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 3px;
+    top: 0;
+    background: #0ff;
+    animation: scanLine 1.2s infinite;
+}
+@keyframes scanLine {
+    0% { top: 0; }
+    100% { top: 100%; }
+}
+
+/* 34 — RADIOACTIVE BUTTON */
+.nuclear {
+    background: #111;
+    border: 2px solid #ffea00;
+    color: #ffea00;
+    animation: radiation 1.5s infinite;
+}
+@keyframes radiation {
+    50% { box-shadow: 0 0 20px #ffea00; }
+}
+
+/* 35 — STROBE BUTTON */
+.strobe {
+    background: #fff;
+    color: #222;
+    animation: strobeflash 0.3s infinite;
+}
+@keyframes strobeflash {
+    50% { background: #000; color: #fff; }
+}
+
+/* 36 — SOLIDIFIER BUTTON */
+.solid {
+    background: #444;
+    color: white;
+    transition: 0.4s;
+}
+.solid:hover {
+    background: #fff;
+    color: #000;
+}
+
+/* 37 — AURA BUTTON */
+.aura {
+    background: #222;
+    color: #fff;
+    box-shadow: 0 0 18px #5500ff;
+    animation: auraPulse 2s infinite;
+}
+@keyframes auraPulse {
+    50% { box-shadow: 0 0 28px #8800ff; }
+}
+
+/* 38 — TERMINAL BUTTON */
+.terminal {
+    background: #000;
+    color: #33ff33;
+    border: 2px solid #33ff33;
+    font-family: monospace;
+    animation: typeBlink 1s infinite;
+}
+@keyframes typeBlink {
+    50% { opacity: 0.6; }
+}
+
+/* 39 — JELLY BUTTON */
+.jelly {
+    background: #ff66cc;
+    color: white;
+    animation: jellyPulse 2s infinite;
+}
+@keyframes jellyPulse {
+    50% { transform: scale(1.08); }
+}
+
+/* 40 — SHOCKWAVE BUTTON */
+.shock {
+    background: #ff0000;
+    color: white;
+    position: relative;
+}
+.shock:hover {
+    animation: shockwave 0.3s;
+}
+@keyframes shockwave {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+}
+
+
+
+</style>
+</head>
+<body>
+
+<h1>Hackathon Button Collection</h1>
+
+<h2>1 — Neon Glow Button</h2>
+<button class="neon">Register Now</button>
+
+<h2>2 — Glitch Button (Hackathon Theme)</h2>
+<button class="glitch" data-text="Join Hackathon">Join Hackathon</button>
+
+<h2>3 — Cyberpunk Swipe</h2>
+<button class="cyber">View Projects</button>
+
+<h2>4 — Ripple Click Effect</h2>
+<button class="ripple" onclick="createRipple(event)">Click Me</button>
+
+<h2>5 — 3D Press Button</h2>
+<button class="press">Submit Idea</button>
+
+<h2>6 — Matrix Rain Button</h2>
+<button class="matrix">Enter Code</button>
+
+<h2>7 — Floating Gradient Button</h2>
+<button class="float">Team Login</button>
+
+<h2>8 — Swipe Arrow Button</h2>
+<button class="swipe">Next</button>
+
+<h2>9 — Loading Dots Button</h2>
+<button class="loading">Processing<span class="dots">...</span></button>
+
+<h2>10 — Fire Glow Button</h2>
+<button class="fire">Boost</button>
+<h2>11 — Hologram Scan Button</h2>
+<button class="holo">SCAN</button>
+
+<h2>12 — Laser Border</h2>
+<button class="laser">LASER MODE</button>
+
+<h2>13 — Metal Shine Button</h2>
+<button class="shine">DOWNLOAD</button>
+
+<h2>14 — Gravity Lift Button</h2>
+<button class="gravity">UPLOAD FILE</button>
+
+<h2>15 — Pulse Ring Button</h2>
+<button class="pulse">ALERT</button>
+
+<h2>16 — Glassmorphism Button</h2>
+<button class="glass">VIEW DETAILS</button>
+
+<h2>17 — Wireframe Button</h2>
+<button class="wire">DEBUG</button>
+
+<h2>18 — Bubble Pop Button</h2>
+<button class="bubble">POP!</button>
+
+<h2>19 — Electric Spark Button</h2>
+<button class="spark">POWER ON</button>
+
+<h2>20 — Earthquake Shake Button</h2>
+<button class="shakeBtn">WARNING</button>
+<h2>21 — Liquid Button</h2><button class="liquid">LIQUID</button>
+
+<h2>22 — Vapor Button</h2><button class="vapor">VAPOR</button>
+
+<h2>23 — Sonic Speed</h2><button class="sonic">BOOST</button>
+
+<h2>24 — Particle Explosion</h2><button class="particles" onclick="particleBurst(event)">EXPLODE</button>
+
+<h2>25 — Swirl</h2><button class="swirl">SWIRL</button>
+
+<h2>26 — Retro Arcade</h2><button class="arcade">START</button>
+
+<h2>27 — Dual Color Slide</h2><button class="dual">SWITCH</button>
+
+<h2>28 — Shatter Button</h2><button class="shatter">BREAK</button>
+
+<h2>29 — Galaxy Glow</h2><button class="galaxy">GALAXY</button>
+
+<h2>30 — Futuristic Outline</h2><button class="foutline">SCAN</button>
+
+<h2>31 — Magnetic Hover</h2><button class="magnetic">MAGNET</button>
+
+<h2>32 — Wave Animation</h2><button class="wave">WAVE</button>
+
+<h2>33 — Hi-Tech Scanner</h2><button class="scanner">SCAN</button>
+
+<h2>34 — Nuclear Button</h2><button class="nuclear">RADIATE</button>
+
+<h2>35 — Strobe Button</h2><button class="strobe">STROBE</button>
+
+<h2>36 — Solidify</h2><button class="solid">SOLID</button>
+
+<h2>37 — Aura Button</h2><button class="aura">AURA</button>
+
+<h2>38 — Terminal Button</h2><button class="terminal">EXECUTE</button>
+
+<h2>39 — Jelly Button</h2><button class="jelly">JELLY</button>
+
+<h2>40 — Shockwave Button</h2><button class="shock">SHOCK</button>
+
+
+
+<script>
+function createRipple(e) {
+    const button = e.target;
+    const ripple = document.createElement("span");
+    const rect = button.getBoundingClientRect();
+    ripple.style.left = ${e.clientX - rect.left}px;
+    ripple.style.top = ${e.clientY - rect.top}px;
+    button.appendChild(ripple);
+
+    setTimeout(() => ripple.remove(), 600);
+}
+
+function particleBurst(e) {
+    const btn = e.target;
+    for (let i = 0; i < 8; i++) {
+        const p = document.createElement("span");
+        p.style.left = e.offsetX + "px";
+        p.style.top = e.offsetY + "px";
+        btn.appendChild(p);
+        setTimeout(() => p.remove(), 600);
+    }
+}
+</script>
+
+
+
+
+
+</script>
+
+</body>
+</html>

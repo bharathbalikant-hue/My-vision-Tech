@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Smart Prescription & Medicine Reminder</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  body {
+    background: #050816;
+    color: #f9fafb;
+    min-height: 100vh;
+    overflow-y: auto; /* ✅ allow scroll */
+  }
+
+  .app-header {
+    text-align: center;
+    padding: 1.5rem 1rem 0.5rem;
+  }
+
+  .app-header h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+
+  .subtitle {
+    font-size: 0.9rem;
+    opacity: 0.8;
+    margin-top: 0.25rem;
+  }
+
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 0.75rem 0;
+    position: sticky;
+    top: 0;
+    background: linear-gradient(to bottom, #050816 80%, rgba(5, 8, 22, 0.9));
+    z-index: 10;
+  }
+
+  .tab-button {
+    flex: 1;
+    max-width: 220px;
+    padding: 0.5rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.6);
+    background: rgba(15, 23, 42, 0.85);
+    color: #e5e7eb;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  .tab-button.active {
+    border-color: #38bdf8;
+    background: radial-gradient(circle at top, #06b6d4, #1e293b);
+    color: #f9fafb;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+  }
+
+  main {
+    padding: 0.75rem;
+    max-width: 900px;
+    margin: 0 auto 2rem;
+  }
+
+  .tab-section {
+    display: none;
+  }
+
+  .tab-section.active {
+    display: block;
+  }
+
+  .card {
+    background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.18), rgba(15, 23, 42, 0.9));
+    border-radius: 1rem;
+    padding: 1rem 1rem 1.25rem;
+    margin-top: 0.9rem;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+  }
+
+  .card h2, .card h3 {
+    font-size: 1.1rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .note {
+    font-size: 0.8rem;
+    color: #cbd5f5;
+    opacity: 0.9;
+    margin-bottom: 0.8rem;
+  }
+
+  /* Forms */
+
+  .form-row {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0.7rem;
+  }
+
+  .form-row label {
+    font-size: 0.85rem;
+    margin-bottom: 0.25rem;
+    color: #e5e7eb;
+  }
+
+  .form-row input,
+  .form-row select {
+    padding: 0.4rem 0.55rem;
+    border-radius: 0.6rem;
+    border: 1px solid rgba(148, 163, 184, 0.7);
+    background: rgba(15, 23, 42, 0.85);
+    color: #f9fafb;
+    font-size: 0.9rem;
+  }
+
+  .form-row input:focus,
+  .form-row select:focus {
+    outline: 2px solid #38bdf8;
+    border-color: #38bdf8;
+  }
+
+  .time-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+  }
+
+  .time-options label {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  /* Buttons */
+
+  .primary-btn,
+  .secondary-btn,
+  .link-btn {
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+
+  .primary-btn {
+    padding: 0.5rem 0.9rem;
+    background: linear-gradient(to right, #22c55e, #16a34a);
+    border: none;
+    border-radius: 999px;
+    color: #0f172a;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(34, 197, 94, 0.6);
+  }
+
+  .secondary-btn {
+    padding: 0.45rem 0.85rem;
+    background: rgba(15, 23, 42, 0.9);
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.7);
+    color: #e5e7eb;
+  }
+
+  .secondary-btn.danger {
+    border-color: #f97373;
+    color: #fecaca;
+  }
+
+  .link-btn {
+    margin-top: 0.4rem;
+    background: none;
+    border: none;
+    color: #38bdf8;
+    text-decoration: underline;
+  }
+
+  /* Today list */
+
+  .dose-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .dose-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0.6rem;
+    border-radius: 0.75rem;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.5);
+  }
+
+  .dose-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .dose-time {
+    font-size: 0.8rem;
+    color: #a5b4fc;
+  }
+
+  .dose-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .dose-dosage {
+    font-size: 0.8rem;
+    color: #cbd5f5;
+  }
+
+  .dose-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  /* Status colors */
+
+  .dose-card.taken {
+    border-color: #22c55e;
+    box-shadow: 0 0 10px rgba(34, 197, 94, 0.6);
+  }
+
+  .dose-card.missed {
+    border-color: #f97373;
+    box-shadow: 0 0 10px rgba(248, 113, 113, 0.7);
+  }
+
+  /* History table */
+
+  .history-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .history-table th,
+  .history-table td {
+    border-bottom: 1px solid rgba(148, 163, 184, 0.5);
+    padding: 0.3rem 0.25rem;
+    text-align: left;
+  }
+
+  .history-table th {
+    font-weight: 600;
+    color: #e5e7eb;
+  }
+
+  .history-table td.status-taken {
+    color: #4ade80;
+  }
+
+  .history-table td.status-missed {
+    color: #f97373;
+  }
+
+  /* Caregiver */
+
+  .caregiver-summary {
+    padding: 0.6rem 0.7rem;
+    border-radius: 0.8rem;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.6);
+    margin-bottom: 0.7rem;
+    font-size: 0.9rem;
+  }
+
+  .caregiver-summary strong {
+    color: #38bdf8;
+  }
+
+  .missed-list {
+    list-style: none;
+    font-size: 0.85rem;
+    max-height: 180px;
+    overflow-y: auto;
+  }
+
+  .missed-list li {
+    padding: 0.3rem 0;
+    border-bottom: 1px dashed rgba(148, 163, 184, 0.5);
+  }
+
+  /* Reminder Popup */
+
+  .reminder-popup {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+  }
+
+  .reminder-popup.hidden {
+    display: none;
+  }
+
+  .popup-content {
+    background: radial-gradient(circle at top, rgba(56, 189, 248, 0.3), #020617);
+    padding: 1.2rem;
+    border-radius: 1rem;
+    max-width: 360px;
+    width: 90%;
+    border: 1px solid rgba(148, 163, 184, 0.8);
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.9);
+    text-align: center;
+  }
+
+  .popup-med-name {
+    font-weight: 700;
+    margin-top: 0.3rem;
+    font-size: 1rem;
+  }
+
+  .popup-med-dosage,
+  .popup-med-time {
+    font-size: 0.85rem;
+    margin-top: 0.3rem;
+    color: #cbd5f5;
+  }
+
+  .popup-actions {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.8rem;
+  }
+
+  .history-controls {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.3rem;
+  }
+
+  /* Prescription photo box */
+
+  .photo-box {
+    border: 2px dashed rgba(148, 163, 184, 0.7);
+    border-radius: 0.75rem;
+    padding: 0.75rem;
+    background: rgba(15, 23, 42, 0.85);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .photo-box:hover {
+    border-color: #38bdf8;
+  }
+
+  .photo-box.drag-over {
+    border-color: #22c55e;
+    box-shadow: 0 0 10px rgba(34, 197, 94, 0.6);
+  }
+
+  .photo-box-main {
+    font-size: 0.85rem;
+    color: #e5e7eb;
+  }
+
+  .photo-box-hint {
+    font-size: 0.75rem;
+    color: #a5b4fc;
+  }
+
+  .photo-preview {
+    margin-top: 0.3rem;
+    max-width: 100%;
+    max-height: 120px;
+    border-radius: 0.5rem;
+    border: 1px solid rgba(148, 163, 184, 0.6);
+    object-fit: cover;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  /* Responsive */
+
+  @media (min-width: 640px) {
+    .dose-actions {
+      flex-direction: row;
+    }
+  }
+
+  /* =========================
+     INTRO / STAR ANIMATION
+     ========================= */
+  #intro {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at top, #1d4ed8 0, #020617 45%, #000 100%);
+    color: white;
+    z-index: 9999;
+    transition: opacity 1s ease, visibility 1s ease;
+  }
+
+  #intro.hidden {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  #starCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .intro-content {
+    position: relative;
+    text-align: center;
+    z-index: 10;
+    padding: 0 20px;
+  }
+
+  #title {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: bold;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    opacity: 0;
+    transform: scale(0.9) translateY(15px);
+    text-shadow: 0 0 14px rgba(129, 140, 248, 0.9);
+    animation: titleIn 1.8s ease-out forwards 0.9s;
+  }
+
+  #subtitle {
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    opacity: 0;
+    color: #c7d2fe;
+    transform: translateY(10px);
+    animation: subtitleIn 1.5s ease-out forwards 1.4s;
+  }
+
+  @keyframes titleIn {
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  @keyframes subtitleIn {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+ </style>
+</head>
+<body>
+   <!-- Intro Animation -->
+<div id="intro">
+  <canvas id="starCanvas"></canvas>
+  <div class="intro-content">
+    <div id="title">WELCOME CARE COLLECTIVE</div>
+    <div id="subtitle">come and shop</div>
+  </div>
+</div>
+
+  <header class="app-header">
+    <h1>Smart Pill Buddy</h1>
+    <p class="subtitle">Smart Prescription & Medicine Reminder</p>
+
+    <!-- Patient age input -->
+    <div style="margin-top:0.6rem;">
+      <label for="patient-age" style="font-size:0.85rem;color:#cbd5f5;margin-right:0.5rem;">Patient age (years):</label>
+      <input id="patient-age" type="number" min="0" max="120" placeholder="Enter age" style="padding:0.35rem 0.5rem;border-radius:0.5rem;border:1px solid rgba(148,163,184,0.6);background:rgba(15,23,42,0.85);color:#f9fafb;font-size:0.9rem;width:90px;">
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-button active" data-target="patient-view">Patient</button>
+    <button class="tab-button" data-target="caregiver-view">Caregiver</button>
+    <button class="tab-button" data-target="settings-view">Settings</button>
+  </nav>
+
+  <main>
+    <!-- PATIENT VIEW -->
+    <section id="patient-view" class="tab-section active">
+      <div class="card">
+        <h2>Add Prescription / Medicine</h2>
+        <p class="note">
+          In real app, this can use camera + OCR. For prototype, we add manually.
+        </p>
+        <form id="medicine-form">
+          <div class="form-row">
+            <label>Health Problem / Condition</label>
+            <input
+              type="text"
+              id="med-problem"
+              placeholder="Eg: diabetes, blood pressure, fever"
+            />
+          </div>
+
+          <!-- Optional prescription/medicine image upload -->
+          <div class="form-row">
+            <label>Prescription / Medicine Image (optional)</label>
+            <div class="photo-box" id="prescription-drop-zone">
+              <p class="photo-box-main">
+                Tap or click to upload / capture prescription or tablet strip
+              </p>
+              <p class="photo-box-hint">
+                Only clear medicine / prescription images (JPG, PNG, WebP) are accepted
+              </p>
+              <img
+                id="prescription-preview"
+                class="photo-preview hidden"
+                alt="Prescription preview"
+              />
+            </div>
+            <input
+              type="file"
+              id="med-prescription"
+              accept="image/*"
+              capture="environment"
+              class="hidden"
+            />
+          </div>
+
+          <div class="form-row">
+            <button type="button" id="suggest-med" class="secondary-btn">
+              Suggest demo medicine name
+            </button>
+            <p class="note">
+              Demo only – not real medical advice. Always use the medicine given by your doctor.
+            </p>
+          </div>
+
+          <div class="form-row">
+            <label>Medicine Name</label>
+            <input type="text" id="med-name" placeholder="Metformin 500mg" required />
+          </div>
+
+          <div class="form-row">
+            <label>Dosage / Instructions</label>
+            <input type="text" id="med-dosage" placeholder="1 tablet after breakfast" required />
+          </div>
+
+          <div class="form-row">
+            <label>Start Date</label>
+            <input type="date" id="med-start" required />
+          </div>
+
+          <div class="form-row">
+            <label>Custom Reminder Time</label>
+            <input type="time" id="custom-time" />
+          </div>
+
+          <div class="form-row">
+            <label class="voice-option">
+              <input type="checkbox" id="voice-alert" />
+              Enable Voice Alert
+            </label>
+          </div>
+
+          <div class="form-row">
+            <label>Duration (days)</label>
+            <input type="number" id="med-duration" min="1" value="7" required />
+          </div>
+
+          <div class="form-row">
+            <label>Total Tablets Available</label>
+            <input type="number" id="med-quantity" min="1" value="30" required />
+          </div>
+
+          <div class="form-row">
+            <label>Times in a Day</label>
+            <div class="time-options">
+              <label><input type="checkbox" class="time-checkbox" value="08:00" /> Morning (08:00)</label>
+              <label><input type="checkbox" class="time-checkbox" value="14:00" /> Afternoon (14:00)</label>
+              <label><input type="checkbox" class="time-checkbox" value="20:00" /> Night (20:00)</label>
+            </div>
+          </div>
+
+          <button type="submit" class="primary-btn">Add Medicine</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Today's Schedule</h2>
+        <p class="note">Tap Taken or Missed to log doses.</p>
+        <div id="today-list" class="dose-list"></div>
+      </div>
+
+      <div class="card">
+        <h2>Dose History</h2>
+        <div class="history-controls">
+          <button id="refresh-history" class="secondary-btn">Refresh History</button>
+        </div>
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Medicine</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="history-body">
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CAREGIVER VIEW -->
+    <section id="caregiver-view" class="tab-section">
+      <div class="card">
+        <h2>Caregiver Dashboard</h2>
+        <p class="note">
+          Prototype: assumes one patient. Shows adherence, today’s status & alerts based on logs.
+        </p>
+
+        <!-- Summary box -->
+        <div id="caregiver-summary" class="caregiver-summary">
+          <!-- Filled by JS -->
+        </div>
+
+        <!-- Active medicines list -->
+        <h3>Active Medicines</h3>
+        <ul id="caregiver-meds" class="missed-list">
+          <!-- Filled by JS -->
+        </ul>
+
+        <!-- Recent missed doses -->
+        <h3 style="margin-top:0.6rem;">Recent Missed Doses</h3>
+        <ul id="missed-list" class="missed-list">
+          <!-- Filled by JS -->
+        </ul>
+      </div>
+    </section>
+
+    <!-- SETTINGS VIEW -->
+    <section id="settings-view" class="tab-section">
+      <div class="card">
+        <h2>Settings & Info</h2>
+        <div class="form-row">
+          <label>Caregiver Name</label>
+          <input type="text" id="caregiver-name" placeholder="Dad, Daughter, Nurse..." />
+        </div>
+        <div class="form-row">
+          <label>Caregiver Contact</label>
+          <input type="text" id="caregiver-contact" placeholder="Phone or email (demo only)" />
+        </div>
+
+        <div class="form-row">
+          <label>Voice Reminders</label>
+          <select id="voice-toggle">
+            <option value="on" selected>On</option>
+            <option value="off">Off</option>
+          </select>
+        </div>
+
+        <p class="note">
+          In a full version, this could send SMS/push notifications to caregiver.  
+          In the prototype, alerts are shown on the Caregiver tab.
+        </p>
+
+        <button id="save-settings" class="primary-btn">Save Settings</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Reminder Popup -->
+  <div id="reminder-popup" class="reminder-popup hidden">
+    <div class="popup-content">
+      <h2>It's Time!</h2>
+      <p id="popup-med-name" class="popup-med-name"></p>
+      <p id="popup-med-dosage" class="popup-med-dosage"></p>
+      <p id="popup-med-time" class="popup-med-time"></p>
+      <div class="popup-actions">
+        <button id="popup-taken" class="primary-btn">Mark as Taken</button>
+        <button id="popup-missed" class="secondary-btn danger">Mark as Missed</button>
+      </div>
+      <button id="popup-close" class="link-btn">Close</button>
+    </div>
+  </div>
+
+<script>
+// ===============================
+// Simple in-memory data
+// ===============================
+let medicines = [];
+let doseLogs = [];
+let reminders = [];
+let voiceEnabled = true;
+
+let currentPopupReminder = null;
+let audioUnlocked = false; // ✅ for speech unlock
+
+// ===============================
+// Helpers
+// ===============================
+function formatDate(d) {
+  const pad = (n) => (n < 10 ? "0" + n : n);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+function formatTime(d) {
+  const pad = (n) => (n < 10 ? "0" + n : n);
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function speak(text) {
+  if (!voiceEnabled) return;
+  if (!("speechSynthesis" in window)) {
+    console.warn("speechSynthesis not supported in this browser.");
+    return;
+  }
+
+  // If audio not unlocked yet, skip to avoid browser blocking error
+  if (!audioUnlocked) {
+    console.log("Audio not unlocked by user gesture yet.");
+    return;
+  }
+
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.rate = 1;
+  utter.pitch = 1;
+  window.speechSynthesis.speak(utter);
+}
+
+// ===============================
+// Tabs logic
+// ===============================
+function setupTabs() {
+  const buttons = document.querySelectorAll(".tab-button");
+  const sections = document.querySelectorAll(".tab-section");
+
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      buttons.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const target = btn.getAttribute("data-target");
+      sections.forEach((sec) => {
+        sec.classList.toggle("active", sec.id === target);
+      });
+    });
+  });
+}
+
+// ===============================
+// Suggestion database with explicit age-based dosages
+// ===============================
+const suggestionDatabase = [
+  // A
+  {
+    keywords: ["acidity", "gas", "heartburn", "acid reflux"],
+    adult: { name: "Pantoprazole", dose: "40 mg once daily before food" },
+    child: { name: "Antacid syrup (paediatric)", dose: "5 ml — follow label / paediatrician" }
+  },
+  {
+    keywords: ["acne", "pimples"],
+    adult: { name: "Benzoyl Peroxide Gel", dose: "Apply thin layer twice daily" },
+    child: { name: "Mild cleansing gel", dose: "Use once/twice daily — safe option" }
+  },
+  {
+    keywords: ["allergy", "skin allergy", "itching"],
+    adult: { name: "Levocetirizine", dose: "5 mg at night" },
+    child: { name: "Cetirizine syrup", dose: "5 ml once daily" }
+  },
+  {
+    keywords: ["asthma", "wheezing"],
+    adult: { name: "Inhaler (Salbutamol)", dose: "2 puffs when needed" },
+    child: { name: "Paediatric inhaler (as advised)", dose: "Consult paediatrician" }
+  },
+
+  // B
+  {
+    keywords: ["back pain", "lower back pain"],
+    adult: { name: "Aceclofenac", dose: "100 mg twice daily" },
+    child: { name: "Consult paediatrician", dose: "No OTC safe option" }
+  },
+  {
+    keywords: ["bloating"],
+    adult: { name: "Simethicone", dose: "40–80 mg after food" },
+    child: { name: "Simethicone drops", dose: "5–10 drops (infant safe)" }
+  },
+  {
+    keywords: ["burn", "burns"],
+    adult: { name: "Silver Sulfadiazine Cream", dose: "Apply thin layer twice daily" },
+    child: { name: "Aloe Vera gel", dose: "Apply gently twice daily" }
+  },
+
+  // C
+  {
+    keywords: ["cold", "running nose", "sneezing", "blocked nose"],
+    adult: { name: "Cetirizine", dose: "10 mg once daily" },
+    child: { name: "Cetirizine syrup", dose: "5 ml once daily" }
+  },
+  {
+    keywords: ["cough", "dry cough"],
+    adult: { name: "Dextromethorphan Syrup", dose: "10 ml twice daily" },
+    child: { name: "Cough syrup paediatric", dose: "5 ml twice daily" }
+  },
+  {
+    keywords: ["wet cough", "phlegm"],
+    adult: { name: "Ambroxol Syrup", dose: "10 ml two times daily" },
+    child: { name: "Ambroxol paediatric syrup", dose: "5 ml twice daily" }
+  },
+  {
+    keywords: ["cholesterol", "lipids"],
+    adult: { name: "Atorvastatin", dose: "10 mg at night — consult doctor" },
+    child: { name: "Not applicable", dose: "Consult doctor" }
+  },
+  {
+    keywords: ["constipation"],
+    adult: { name: "Lactulose syrup", dose: "15 ml at night" },
+    child: { name: "Lactulose paediatric", dose: "5–10 ml — doctor recommended" }
+  },
+
+  // D
+  {
+    keywords: ["diarrhea", "loose motion", "loose motions"],
+    adult: { name: "ORS + Zinc", dose: "1 ORS pack + Zinc 20 mg" },
+    child: { name: "ORS + Zinc syrup", dose: "200 ml ORS + paediatric zinc" }
+  },
+  {
+    keywords: ["diabetes", "sugar", "high sugar"],
+    adult: { name: "Metformin", dose: "500 mg once/twice daily — doctor supervision" },
+    child: { name: "Consult paediatrician", dose: "Not self-treatable" }
+  },
+  {
+    keywords: ["dizziness", "vertigo"],
+    adult: { name: "Betahistine", dose: "16 mg twice daily" },
+    child: { name: "ORS + hydration", dose: "If persistent → doctor" }
+  },
+
+  // E
+  {
+    keywords: ["ear pain", "ear infection"],
+    adult: { name: "Ciprofloxacin ear drops", dose: "2–3 drops twice daily" },
+    child: { name: "Paediatric ear drops", dose: "Consult paediatrician" }
+  },
+  {
+    keywords: ["eye infection", "red eye"],
+    adult: { name: "Chloramphenicol drops", dose: "1 drop 3× daily" },
+    child: { name: "Paediatric eye drops", dose: "Consult paediatrician" }
+  },
+
+  // F
+  {
+    keywords: ["fever", "temperature", "feverish"],
+    adult: { name: "Paracetamol", dose: "500 mg every 4–6 hrs" },
+    child: { name: "Paracetamol syrup", dose: "250 mg (as per label)" }
+  },
+  {
+    keywords: ["flu", "viral infection"],
+    adult: { name: "Paracetamol + rest", dose: "500–650 mg" },
+    child: { name: "Paracetamol syrup", dose: "Follow label" }
+  },
+  {
+    keywords: ["fungal infection", "ringworm"],
+    adult: { name: "Clotrimazole cream", dose: "Apply twice daily" },
+    child: { name: "Clotrimazole (mild)", dose: "Apply lightly" }
+  },
+
+  // G
+  {
+    keywords: ["gas trouble", "gastric"],
+    adult: { name: "Pantoprazole", dose: "40 mg before food" },
+    child: { name: "Antacid syrup", dose: "5 ml" }
+  },
+  {
+    keywords: ["gout", "high uric acid"],
+    adult: { name: "Allopurinol", dose: "100 mg — doctor recommended" },
+    child: { name: "Not recommended", dose: "Doctor only" }
+  },
+
+  // H
+  {
+    keywords: ["headache", "migraine"],
+    adult: { name: "Paracetamol", dose: "500 mg" },
+    child: { name: "Paracetamol syrup", dose: "250 mg" }
+  },
+  {
+    keywords: ["hair fall"],
+    adult: { name: "Biotin supplement", dose: "1 tablet daily" },
+    child: { name: "Mild oil massage", dose: "Only supportive care" }
+  },
+  {
+    keywords: ["hypertension", "high bp"],
+    adult: { name: "Amlodipine", dose: "5 mg — requires doctor" },
+    child: { name: "Doctor only", dose: "Not for self-medication" }
+  },
+
+  // I
+  {
+    keywords: ["indigestion"],
+    adult: { name: "Digene / Antacid", dose: "Chew 1–2 tablets" },
+    child: { name: "Antacid syrup", dose: "5 ml" }
+  },
+  {
+    keywords: ["infection", "throat infection"],
+    adult: { name: "Warm water + Lozenges", dose: "3–4 times daily" },
+    child: { name: "Warm water (mild)", dose: "Sip frequently" }
+  },
+
+  // J
+  {
+    keywords: ["joint pain", "knee pain"],
+    adult: { name: "Diclofenac", dose: "50 mg twice daily" },
+    child: { name: "Consult paediatrician", dose: "No OTC" }
+  },
+
+  // K
+  {
+    keywords: ["kidney stone"],
+    adult: { name: "Hydration + pain relief", dose: "2–3L water/day" },
+    child: { name: "Doctor referral", dose: "Not self-treatable" }
+  },
+
+  // L
+  {
+    keywords: ["leg pain", "body pain", "muscle pain"],
+    adult: { name: "Ibuprofen", dose: "400 mg" },
+    child: { name: "Ibuprofen syrup", dose: "200 mg equivalent" }
+  },
+
+  // M
+  {
+    keywords: ["mouth ulcer"],
+    adult: { name: "Vitamin B-complex + oral gel", dose: "Once daily" },
+    child: { name: "Mild oral gel", dose: "Apply lightly" }
+  },
+  {
+    keywords: ["menstrual pain", "period pain"],
+    adult: { name: "Mefenamic acid", dose: "500 mg" },
+    child: { name: "Consult doctor", dose: "Not for children" }
+  },
+
+  // N
+  {
+    keywords: ["nausea", "vomiting", "vomit"],
+    adult: { name: "Ondansetron", dose: "4 mg once" },
+    child: { name: "Ondansetron syrup", dose: "2 mg paediatric" }
+  },
+  {
+    keywords: ["nose block"],
+    adult: { name: "Nasal decongestant spray", dose: "1–2 sprays" },
+    child: { name: "Saline nasal drops", dose: "2–3 drops" }
+  },
+
+  // O
+  {
+    keywords: ["obesity", "weight loss"],
+    adult: { name: "Lifestyle + doctor advice", dose: "No OTC medication" },
+    child: { name: "Not applicable", dose: "Doctor only" }
+  },
+
+  // P
+  {
+    keywords: ["pcos", "pcod"],
+    adult: { name: "Metformin", dose: "500 mg — doctor guided" },
+    child: { name: "Not applicable", dose: "Consult doctor" }
+  },
+  {
+    keywords: ["pimples"],
+    adult: { name: "Benzoyl Peroxide", dose: "Apply twice daily" },
+    child: { name: "Mild gel", dose: "Apply lightly" }
+  },
+
+  // R
+  {
+    keywords: ["rash", "rashes"],
+    adult: { name: "Cetirizine", dose: "10 mg" },
+    child: { name: "Cetirizine syrup", dose: "5 ml" }
+  },
+
+  // S
+  {
+    keywords: ["sore throat"],
+    adult: { name: "Warm salt water + Lozenges", dose: "3–4× daily" },
+    child: { name: "Warm water sips", dose: "Frequent" }
+  },
+  {
+    keywords: ["sinus", "sinusitis"],
+    adult: { name: "Steam inhalation + antihistamine", dose: "Daily" },
+    child: { name: "Steam mild", dose: "Supervised" }
+  },
+  {
+    keywords: ["stomach pain", "cramps"],
+    adult: { name: "Dicyclomine", dose: "10 mg" },
+    child: { name: "Dicyclomine syrup", dose: "5 ml" }
+  },
+
+  // T
+  {
+    keywords: ["thyroid", "hypothyroid"],
+    adult: { name: "Thyroxine", dose: "As per doctor's prescription" },
+    child: { name: "Doctor advised dose", dose: "Not OTC" }
+  },
+  {
+    keywords: ["tooth pain", "toothache"],
+    adult: { name: "Mefenamic Acid", dose: "500 mg" },
+    child: { name: "Paracetamol syrup", dose: "As per label" }
+  },
+
+  // U
+  {
+    keywords: ["uti", "urine infection"],
+    adult: { name: "Cranberry + Hydration", dose: "Plenty of fluids" },
+    child: { name: "Consult paediatrician", dose: "Not OTC treatable" }
+  },
+
+  // V
+  {
+    keywords: ["viral", "viral fever"],
+    adult: { name: "Paracetamol", dose: "650 mg" },
+    child: { name: "Paracetamol syrup", dose: "Follow label" }
+  },
+  {
+    keywords: ["vitamin d deficiency"],
+    adult: { name: "Vitamin D3", dose: "60k IU weekly — doctor guided" },
+    child: { name: "Vitamin D drops", dose: "As per paediatrician" }
+  },
+
+  // W
+  {
+    keywords: ["weakness", "tired"],
+    adult: { name: "Multivitamin", dose: "1 daily" },
+    child: { name: "Kids multivitamin syrup", dose: "5 ml" }
+  },
+
+  // Z
+  {
+    keywords: ["zits"],
+    adult: { name: "Salicylic acid face wash", dose: "Twice daily" },
+    child: { name: "Mild cleanser", dose: "Once/twice daily" }
+  }
+];
+
+// ===============================
+// Find best suggestion using keywords and age
+// ===============================
+function findSuggestion(problemRaw, age) {
+  const text = (problemRaw || "").trim().toLowerCase();
+  if (!text) return { name: "", dose: "" };
+
+  if (typeof age !== "number" || Number.isNaN(age)) {
+    return { name: "", dose: "" };
+  }
+
+  const isChild = age < 14;
+
+  for (const entry of suggestionDatabase) {
+    if (entry.keywords.some((k) => text.includes(k))) {
+      if (isChild) {
+        return { name: entry.child.name, dose: entry.child.dose };
+      } else {
+        return { name: entry.adult.name, dose: entry.adult.dose };
+      }
+    }
+  }
+
+  if (isChild) {
+    return {
+      name: "Paracetamol (paediatric syrup)",
+      dose: "250 mg (paediatric dose) — follow product label / paediatrician"
+    };
+  }
+  return {
+    name: "Paracetamol",
+    dose: "500 mg (single dose; repeat every 4-6 hrs as needed, max 3–4 doses/day)"
+  };
+}
+
+// ===============================
+// Problem → Medicine suggestion
+// ===============================
+function setupSuggestionHelper() {
+  const suggestBtn = document.getElementById("suggest-med");
+  const problemInput = document.getElementById("med-problem");
+  const medNameInput = document.getElementById("med-name");
+  const medDosageInput = document.getElementById("med-dosage");
+  const ageInput = document.getElementById("patient-age");
+
+  if (!suggestBtn || !problemInput || !medNameInput || !medDosageInput || !ageInput) {
+    console.log("Suggestion elements not found");
+    return;
+  }
+
+  suggestBtn.addEventListener("click", () => {
+    const problem = problemInput.value.trim();
+    const ageStr = ageInput.value.trim();
+
+    if (!problem) {
+      alert("Please enter the health problem first.");
+      problemInput.focus();
+      return;
+    }
+
+    if (!ageStr) {
+      alert("Please enter the patient age to get a medicine suggestion.");
+      ageInput.focus();
+      return;
+    }
+
+    const age = Number(ageStr);
+    if (Number.isNaN(age) || age < 0 || age > 120) {
+      alert("Please enter a valid age between 0 and 120.");
+      ageInput.focus();
+      return;
+    }
+
+    const suggestion = findSuggestion(problem, age);
+
+    medNameInput.value = suggestion.name || "";
+    medDosageInput.value = suggestion.dose || "";
+  });
+}
+
+// ===============================
+// Extra helper: strict filename/type check for medical images
+// ===============================
+const MEDICAL_NAME_KEYWORDS = [
+  "rx", "prescription", "script", "med", "meds", "medicine",
+  "tablet", "tab", "pill", "capsule", "strip", "pharma", "drug"
+];
+
+const ALLOWED_IMAGE_TYPES = [
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp"
+];
+
+function looksLikeMedicalFilename(fileName) {
+  const lower = fileName.toLowerCase();
+  return MEDICAL_NAME_KEYWORDS.some((kw) => lower.includes(kw));
+}
+
+function isAllowedImageFile(file) {
+  if (!file) return false;
+
+  if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+    return false;
+  }
+
+  const lower = file.name.toLowerCase();
+  if (!(/\.(jpg|jpeg|png|webp)$/i.test(lower))) {
+    return false;
+  }
+
+  return true;
+}
+
+function validatePrescriptionFileInput(inputEl) {
+  if (!inputEl || !inputEl.files || inputEl.files.length === 0) {
+    return true;
+  }
+
+  const file = inputEl.files[0];
+
+  if (!isAllowedImageFile(file)) {
+    alert(
+      "Only proper medicine/prescription IMAGE files are allowed (JPG/PNG/WebP).\n" +
+      "Other file types will be rejected."
+    );
+    inputEl.value = "";
+    return false;
+  }
+
+  if (!looksLikeMedicalFilename(file.name)) {
+    alert("only tablet images are accepcted");
+    inputEl.value = "";
+    return false;
+  }
+
+  return true;
+}
+
+function clearPrescriptionPreview() {
+  const preview = document.getElementById("prescription-preview");
+  if (preview) {
+    preview.src = "";
+    preview.classList.add("hidden");
+  }
+}
+
+function updatePrescriptionPreview(file) {
+  const preview = document.getElementById("prescription-preview");
+  if (!preview || !file) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    preview.src = reader.result;
+    preview.classList.remove("hidden");
+  };
+  reader.readAsDataURL(file);
+}
+
+// ===============================
+// Medicine form submit + photo box
+// ===============================
+function setupMedicineForm() {
+  const form = document.getElementById("medicine-form");
+
+  const startInput = document.getElementById("med-start");
+  if (startInput) {
+    if ("valueAsDate" in startInput) {
+      startInput.valueAsDate = new Date();
+    } else {
+      startInput.value = formatDate(new Date());
+    }
+  }
+
+  const prescriptionInput = document.getElementById("med-prescription");
+  const dropZone = document.getElementById("prescription-drop-zone");
+
+  if (dropZone && prescriptionInput) {
+    dropZone.addEventListener("click", () => {
+      prescriptionInput.click();
+    });
+
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("drag-over");
+    });
+
+    dropZone.addEventListener("dragleave", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("drag-over");
+    });
+
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("drag-over");
+      if (!e.dataTransfer || !e.dataTransfer.files || e.dataTransfer.files.length === 0) {
+        return;
+      }
+      const file = e.dataTransfer.files[0];
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(file);
+      prescriptionInput.files = dataTransfer.files;
+
+      if (!validatePrescriptionFileInput(prescriptionInput)) {
+        clearPrescriptionPreview();
+        return;
+      }
+      updatePrescriptionPreview(file);
+    });
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById("med-name").value.trim();
+    const dosageInput = document.getElementById("med-dosage");
+    const dosage = dosageInput ? dosageInput.value.trim() : "";
+    const startDateStr = document.getElementById("med-start").value;
+    const duration = parseInt(document.getElementById("med-duration").value, 10);
+    const quantity = parseInt(document.getElementById("med-quantity").value, 10);
+    const timeCheckboxes = document.querySelectorAll(".time-checkbox:checked");
+
+    let prescriptionFileName = "";
+
+    if (prescriptionInput && prescriptionInput.files && prescriptionInput.files.length > 0) {
+      const isValid = validatePrescriptionFileInput(prescriptionInput);
+      if (!isValid) {
+        clearPrescriptionPreview();
+        return;
+      }
+      prescriptionFileName = prescriptionInput.files[0].name;
+    }
+
+    const customTime = document.getElementById("custom-time").value;
+    const voiceAlert = document.getElementById("voice-alert").checked;
+
+    if (
+      !name ||
+      !startDateStr ||
+      !duration ||
+      !quantity ||
+      (timeCheckboxes.length === 0 && !customTime)
+    ) {
+      alert("Please fill all fields and select at least one time or enter a custom time.");
+      return;
+    }
+
+    const times = Array.from(timeCheckboxes).map((cb) => cb.value);
+
+    const medicine = {
+      id: Date.now().toString(),
+      name,
+      dosage,
+      startDateStr,
+      duration,
+      quantity,
+      times,
+      customTime: customTime || "",
+      voiceAlert: !!voiceAlert,
+      prescriptionFileName
+    };
+
+    medicines.push(medicine);
+    generateRemindersForMedicine(medicine);
+    renderTodayList();
+    renderCaregiverView();
+
+    form.reset();
+    clearPrescriptionPreview();
+
+    if (startInput) {
+      if ("valueAsDate" in startInput) {
+        startInput.valueAsDate = new Date();
+      } else {
+        startInput.value = formatDate(new Date());
+      }
+    }
+
+    const ct = document.getElementById("custom-time");
+    const va = document.getElementById("voice-alert");
+    if (ct) ct.value = "";
+    if (va) va.checked = false;
+
+    alert("Medicine added and schedule created.");
+  });
+
+  if (prescriptionInput) {
+    prescriptionInput.addEventListener("change", () => {
+      if (!prescriptionInput.files || prescriptionInput.files.length === 0) {
+        clearPrescriptionPreview();
+        return;
+      }
+      if (!validatePrescriptionFileInput(prescriptionInput)) {
+        clearPrescriptionPreview();
+        return;
+      }
+      updatePrescriptionPreview(prescriptionInput.files[0]);
+    });
+  }
+}
+
+// ===============================
+// Generate reminders for one medicine
+// ===============================
+function generateRemindersForMedicine(med) {
+  const startDate = new Date(med.startDateStr);
+  for (let day = 0; day < med.duration; day++) {
+    const date = new Date(startDate);
+    date.setDate(startDate.getDate() + day);
+
+    const timesToUse =
+      med.customTime && med.customTime.trim() !== "" ? [med.customTime] : med.times;
+
+    timesToUse.forEach((timeStr) => {
+      const [h, m] = timeStr.split(":").map(Number);
+      const dt = new Date(date);
+      dt.setHours(h, m, 0, 0);
+      reminders.push({
+        id: med.id + "_" + dt.getTime(),
+        medId: med.id,
+        medName: med.name,
+        dosage: med.dosage,
+        dateTime: dt,
+        status: "pending",
+        voiceAlert: !!med.voiceAlert
+      });
+    });
+  }
+}
+
+// ===============================
+// Render today's schedule
+// ===============================
+function renderTodayList() {
+  const container = document.getElementById("today-list");
+  container.innerHTML = "";
+
+  const todayStr = formatDate(new Date());
+  const todayReminders = reminders
+    .filter((r) => formatDate(r.dateTime) === todayStr)
+    .sort((a, b) => a.dateTime - b.dateTime);
+
+  if (todayReminders.length === 0) {
+    container.innerHTML = `<p class="note">No scheduled medicines for today yet.</p>`;
+    return;
+  }
+
+  todayReminders.forEach((rem) => {
+    const card = document.createElement("div");
+    card.className = "dose-card";
+
+    if (rem.status === "taken") card.classList.add("taken");
+    if (rem.status === "missed") card.classList.add("missed");
+
+    const main = document.createElement("div");
+    main.className = "dose-main";
+
+    const timeEl = document.createElement("div");
+    timeEl.className = "dose-time";
+    timeEl.textContent = formatTime(rem.dateTime);
+
+    const nameEl = document.createElement("div");
+    nameEl.className = "dose-name";
+    nameEl.textContent = rem.medName + (rem.voiceAlert ? " 🔊" : "");
+
+    const dosageEl = document.createElement("div");
+    dosageEl.className = "dose-dosage";
+    dosageEl.textContent = rem.dosage || "As prescribed";
+
+    main.appendChild(timeEl);
+    main.appendChild(nameEl);
+    main.appendChild(dosageEl);
+
+    const actions = document.createElement("div");
+    actions.className = "dose-actions";
+
+    const takenBtn = document.createElement("button");
+    takenBtn.className = "secondary-btn";
+    takenBtn.textContent = "Taken";
+    takenBtn.addEventListener("click", () => {
+      updateReminderStatus(rem.id, "taken");
+      renderTodayList();
+      renderHistory();
+      renderCaregiverView();
+    });
+
+    const missedBtn = document.createElement("button");
+    missedBtn.className = "secondary-btn danger";
+    missedBtn.textContent = "Missed";
+    missedBtn.addEventListener("click", () => {
+      updateReminderStatus(rem.id, "missed");
+      renderTodayList();
+      renderHistory();
+      renderCaregiverView();
+    });
+
+    actions.appendChild(takenBtn);
+    actions.appendChild(missedBtn);
+
+    card.appendChild(main);
+    card.appendChild(actions);
+
+    container.appendChild(card);
+  });
+}
+
+// ===============================
+// Update status & log + decrease tablets
+// ===============================
+function updateReminderStatus(reminderId, status) {
+  const rem = reminders.find((r) => r.id === reminderId);
+  if (!rem) return;
+
+  rem.status = status;
+
+  if (status === "taken") {
+    const med = medicines.find((m) => m.id === rem.medId);
+    if (med && typeof med.quantity === "number") {
+      med.quantity = Math.max(0, med.quantity - 1);
+    }
+  }
+
+  doseLogs.push({
+    id: Date.now().toString(),
+    medName: rem.medName,
+    date: formatDate(rem.dateTime),
+    time: formatTime(rem.dateTime),
+    status
+  });
+}
+
+// ===============================
+// History table
+// ===============================
+function renderHistory() {
+  const body = document.getElementById("history-body");
+  body.innerHTML = "";
+
+  const sorted = [...doseLogs].sort((a, b) => {
+    const dA = a.date + " " + a.time;
+    const dB = b.date + " " + b.time;
+    return dB.localeCompare(dA);
+  });
+
+  sorted.forEach((log) => {
+    const tr = document.createElement("tr");
+    const tdDate = document.createElement("td");
+    const tdTime = document.createElement("td");
+    const tdMed = document.createElement("td");
+    const tdStatus = document.createElement("td");
+
+    tdDate.textContent = log.date;
+    tdTime.textContent = log.time;
+    tdMed.textContent = log.medName;
+    tdStatus.textContent = log.status.toUpperCase();
+    tdStatus.classList.add(
+      log.status === "taken" ? "status-taken" : "status-missed"
+    );
+
+    tr.appendChild(tdDate);
+    tr.appendChild(tdTime);
+    tr.appendChild(tdMed);
+    tr.appendChild(tdStatus);
+
+    body.appendChild(tr);
+  });
+}
+
+// ===============================
+// Caregiver view (richer)
+// ===============================
+function renderCaregiverView() {
+  const summaryEl = document.getElementById("caregiver-summary");
+  const missedListEl = document.getElementById("missed-list");
+  const medsListEl = document.getElementById("caregiver-meds");
+
+  const totalLogs = doseLogs.length;
+  const takenLogs = doseLogs.filter((d) => d.status === "taken").length;
+  const missedLogs = doseLogs.filter((d) => d.status === "missed").length;
+  const adherence = totalLogs > 0 ? Math.round((takenLogs / totalLogs) * 100) : 0;
+
+  const todayStr = formatDate(new Date());
+  const todayReminders = reminders.filter((r) => formatDate(r.dateTime) === todayStr);
+  const todayTaken = todayReminders.filter((r) => r.status === "taken").length;
+  const todayMissed = todayReminders.filter((r) => r.status === "missed").length;
+  const todayUpcoming = todayReminders.filter(
+    (r) => r.status === "pending" || r.status === "notified"
+  ).length;
+
+  const ageInput = document.getElementById("patient-age");
+  const ageValue =
+    ageInput && ageInput.value.trim() !== "" ? ageInput.value.trim() + " years" : "Not set";
+
+  const cgNameInput = document.getElementById("caregiver-name");
+  const cgContactInput = document.getElementById("caregiver-contact");
+  const cgName =
+    cgNameInput && cgNameInput.value.trim() ? cgNameInput.value.trim() : "Not set";
+  const cgContact =
+    cgContactInput && cgContactInput.value.trim() ? cgContactInput.value.trim() : "Not set";
+
+  summaryEl.innerHTML = `
+    <p><strong>Patient age:</strong> ${ageValue}</p>
+    <p><strong>Caregiver:</strong> ${cgName}</p>
+    <p><strong>Contact:</strong> ${cgContact}</p>
+
+    <p style="margin-top:0.4rem;">
+      <strong>Overall adherence:</strong>
+      ${totalLogs > 0 ? adherence + "%" : "No data yet"}
+    </p>
+
+    <p><strong>Today's doses:</strong> ${todayReminders.length}</p>
+    <p>
+      ✔ Taken: ${todayTaken}
+      &nbsp; ❌ Missed: ${todayMissed}
+      &nbsp; ⏰ Upcoming: ${todayUpcoming}
+    </p>
+
+    ${
+      missedLogs >= 3
+        ? `<p style="color:#f97373;margin-top:0.4rem;"><strong>Alert:</strong> Multiple doses missed! Please check on the patient.</p>`
+        : `<p style="margin-top:0.4rem;">No critical alerts right now.</p>`
+    }
+  `;
+
+  if (medsListEl) {
+    medsListEl.innerHTML = "";
+
+    if (medicines.length === 0) {
+      medsListEl.innerHTML = "<li>No medicines added yet.</li>";
+    } else {
+      medicines.forEach((m) => {
+        const lowStock = typeof m.quantity === "number" && m.quantity <= 3;
+
+        const li = document.createElement("li");
+        li.textContent = `${m.name} – ${m.dosage || "As prescribed"} | Tabs left: ${
+          m.quantity ?? "-"
+        }${lowStock ? "  ⚠ Low stock" : ""}`;
+        medsListEl.appendChild(li);
+      });
+    }
+  }
+
+  missedListEl.innerHTML = "";
+  const recentMissed = doseLogs
+    .filter((d) => d.status === "missed")
+    .slice(-10)
+    .reverse();
+
+  if (recentMissed.length === 0) {
+    missedListEl.innerHTML = `<li>No missed doses logged yet.</li>`;
+    return;
+  }
+
+  recentMissed.forEach((m) => {
+    const li = document.createElement("li");
+    li.textContent = `${m.date} ${m.time} – ${m.medName}`;
+    missedListEl.appendChild(li);
+  });
+}
+
+// ===============================
+// Reminder popup
+// ===============================
+function showReminderPopup(rem) {
+  currentPopupReminder = rem;
+  const popup = document.getElementById("reminder-popup");
+  document.getElementById("popup-med-name").textContent = rem.medName;
+  document.getElementById("popup-med-dosage").textContent =
+    rem.dosage || "As prescribed";
+  document.getElementById("popup-med-time").textContent =
+    "Scheduled at " + formatTime(rem.dateTime);
+
+  popup.classList.remove("hidden");
+
+  if (rem.voiceAlert && voiceEnabled) {
+    const speechText = `It's time to take ${rem.medName}. ${rem.dosage || ""}`;
+    speak(speechText); // ✅ centralised helper
+  }
+}
+
+function hideReminderPopup() {
+  const popup = document.getElementById("reminder-popup");
+  popup.classList.add("hidden");
+  currentPopupReminder = null;
+}
+
+function setupReminderPopupButtons() {
+  const takenBtn = document.getElementById("popup-taken");
+  const missedBtn = document.getElementById("popup-missed");
+  const closeBtn = document.getElementById("popup-close");
+
+  takenBtn.addEventListener("click", () => {
+    if (currentPopupReminder) {
+      updateReminderStatus(currentPopupReminder.id, "taken");
+      renderTodayList();
+      renderHistory();
+      renderCaregiverView();
+    }
+    hideReminderPopup();
+  });
+
+  missedBtn.addEventListener("click", () => {
+    if (currentPopupReminder) {
+      updateReminderStatus(currentPopupReminder.id, "missed");
+      renderTodayList();
+      renderHistory();
+      renderCaregiverView();
+    }
+    hideReminderPopup();
+  });
+
+  closeBtn.addEventListener("click", hideReminderPopup);
+}
+
+// ===============================
+// Reminder checker (less delay)
+// ===============================
+function startReminderChecker() {
+  setInterval(() => {
+    const now = new Date().getTime();
+    reminders.forEach((rem) => {
+      if (rem.status === "pending") {
+        const diff = now - rem.dateTime.getTime();
+        // ✅ trigger once when we are within +5 seconds window
+        if (diff >= 0 && diff < 5000) {
+          rem.status = "notified";
+          showReminderPopup(rem);
+        }
+      }
+    });
+  }, 1000); // ✅ check every second (less delay)
+}
+
+// ===============================
+// Settings
+// ===============================
+function setupSettings() {
+  const voiceSelect = document.getElementById("voice-toggle");
+  const saveBtn = document.getElementById("save-settings");
+
+  voiceSelect.addEventListener("change", () => {
+    voiceEnabled = voiceSelect.value === "on";
+  });
+
+  saveBtn.addEventListener("click", () => {
+    const cgName = document.getElementById("caregiver-name").value.trim();
+    const cgContact = document
+      .getElementById("caregiver-contact")
+      .value.trim();
+
+    alert(
+      `Settings saved.\nCaregiver: ${cgName || "Not set"}\nContact: ${
+        cgContact || "Not set"
+      }\nVoice reminders: ${voiceEnabled ? "On" : "Off"}`
+    );
+
+    // ✅ small test voice after a user click so browser allows audio
+    if (voiceEnabled && "speechSynthesis" in window) {
+      audioUnlocked = true;
+      speak("Voice reminders are enabled.");
+    }
+  });
+}
+
+// ===============================
+// Main
+// ===============================
+document.addEventListener("DOMContentLoaded", () => {
+  setupTabs();
+  setupMedicineForm();
+  setupReminderPopupButtons();
+  setupSettings();
+  setupSuggestionHelper();
+
+  document
+    .getElementById("refresh-history")
+    .addEventListener("click", renderHistory);
+
+  renderTodayList();
+  renderHistory();
+  renderCaregiverView();
+  startReminderChecker();
+
+  // ✅ unlock audio on first click anywhere
+  document.addEventListener("click", () => {
+    if (!audioUnlocked && "speechSynthesis" in window) {
+      audioUnlocked = true;
+      // small silent utterance just to unlock
+      const u = new SpeechSynthesisUtterance("");
+      window.speechSynthesis.speak(u);
+    }
+  }, { once: true });
+});
+
+/* =========================
+   STAR INTRO JAVASCRIPT
+   ========================= */
+const canvas = document.getElementById("starCanvas");
+const ctx = canvas.getContext("2d");
+const intro = document.getElementById("intro");
+
+let stars = [];
+let w, h;
+
+function resizeCanvas() {
+  w = canvas.width = window.innerWidth;
+  h = canvas.height = window.innerHeight;
+}
+
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+const center = () => ({ x: w / 2, y: h / 2 });
+
+function createStars(count) {
+  stars = [];
+  const c = center();
+
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const radius = Math.random() * Math.max(w, h);
+
+    stars.push({
+      x: c.x + Math.cos(angle) * radius,
+      y: c.y + Math.sin(angle) * radius,
+      size: Math.random() * 1.8 + 0.4,
+      baseSize: Math.random() * 1.8 + 0.4,
+      opacity: Math.random() * 0.4 + 0.1,
+      speed: Math.random() * 0.03 + 0.01,
+      phase: Math.random() * Math.PI * 2,
+      delay: Math.random() * 800
+    });
+  }
+}
+
+createStars(700);
+
+const startTime = performance.now();
+const gatherDuration = 2500;
+
+function easeOutCubic(t) {
+  return 1 - Math.pow(1 - t, 3);
+}
+
+function animate(now) {
+  ctx.clearRect(0, 0, w, h);
+
+  const c = center();
+  const elapsed = now - startTime;
+
+  stars.forEach(s => {
+    const localT = Math.max(0, elapsed - s.delay) / (gatherDuration - s.delay);
+    const localEased = easeOutCubic(Math.min(localT, 1));
+
+    const targetX = c.x + (Math.random() - 0.5) * 30;
+    const targetY = c.y + (Math.random() - 0.5) * 30;
+
+    s.x += (targetX - s.x) * (0.02 + s.speed) * localEased;
+    s.y += (targetY - s.y) * (0.02 + s.speed) * localEased;
+
+    s.phase += 0.05 + Math.random() * 0.02;
+    const twinkle = (Math.sin(s.phase) + 1) / 2;
+    const size = s.baseSize + twinkle * 0.8;
+    const alpha = s.opacity + twinkle * 0.3;
+
+    ctx.beginPath();
+    ctx.shadowBlur = 8 + twinkle * 10;
+    ctx.shadowColor = "rgba(129, 140, 248, 0.9)";
+    ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+    ctx.arc(s.x, s.y, size, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  const gradient = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, 160);
+  gradient.addColorStop(0, `rgba(129, 140, 248, 0.9)`);
+  gradient.addColorStop(0.4, "rgba(37, 99, 235, 0.35)");
+  gradient.addColorStop(1, "rgba(15, 23, 42, 0)");
+
+  ctx.beginPath();
+  ctx.fillStyle = gradient;
+  ctx.arc(c.x, c.y, 180, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (elapsed < gatherDuration + 800) {
+    requestAnimationFrame(animate);
+  }
+}
+
+requestAnimationFrame(animate);
+
+// Hide intro only (scroll already allowed in CSS)
+setTimeout(() => {
+  intro.classList.add("hidden");
+}, 3800);
+</script>
+
+
+</body>
+</html>

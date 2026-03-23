@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+body {
+  font-family: Arial;
+  background: #111;
+  color: white;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: none;
+  animation: fade 0.5s ease;
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal {
+  background: #222;
+  padding: 25px;
+  border-radius: 12px;
+  width: 300px;
+  margin: auto;
+  animation: fade 0.5s ease;
+}
+
+button {
+  padding: 10px 20px;
+  cursor: pointer;
+  border: none;
+  background: #00c8ff;
+  color: white;
+  border-radius: 6px;
+}
+</style>
+</head>
+
+<body>
+
+<button onclick="openModal()">Open Fade Modal</button>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h2>Fade Modal</h2>
+    <p>This is a fade-in popup modal.</p>
+    <button onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script>
+function openModal() { document.getElementById("modalBg").style.display="flex"; }
+function closeModal() { document.getElementById("modalBg").style.display="none"; }
+</script>
+
+</body>
+</html>
+==================
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+body {
+  background: #0d0d0d;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: none;
+}
+
+.modal {
+  background: white;
+  width: 350px;
+  padding: 20px;
+  border-radius: 10px;
+  color: black;
+  position: absolute;
+  top: -300px;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: slideDown 0.6s forwards;
+}
+
+@keyframes slideDown {
+  to { top: 120px; }
+}
+
+button {
+  background: blue;
+  padding: 10px 20px;
+  color: white;
+  border: none;
+  border-radius: 6px;
+}
+</style>
+</head>
+
+<body>
+
+<button onclick="openSlide()">Slide Modal</button>
+
+<div class="modal-bg" id="slideBg">
+  <div class="modal">
+    <h2>Slide Down</h2>
+    <p>This modal drops from the top.</p>
+    <button onclick="closeSlide()">Close</button>
+  </div>
+</div>
+
+<script>
+function openSlide() { document.getElementById("slideBg").style.display="block"; }
+function closeSlide() { document.getElementById("slideBg").style.display="none"; }
+</script>
+
+</body>
+</html>
+==================================
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+body {
+  background: #202020;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.modal-bg {
+  background: rgba(0,0,0,0.6);
+  position: fixed;
+  inset: 0;
+  display: none;
+}
+
+.modal {
+  width: 300px;
+  background: white;
+  color: black;
+  padding: 25px;
+  border-radius: 12px;
+  transform: scale(0);
+  animation: zoom 0.4s forwards;
+}
+
+@keyframes zoom {
+  to { transform: scale(1); }
+}
+
+button {
+  padding: 10px 20px;
+  background: purple;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<button onclick="openZoom()">Zoom Modal</button>
+
+<div class="modal-bg" id="zoomBg">
+  <div class="modal">
+    <h2>Zoom Modal</h2>
+    <p>The modal pops in with scaling.</p>
+    <button onclick="closeZoom()">Close</button>
+  </div>
+</div>
+
+<script>
+function openZoom() { document.getElementById("zoomBg").style.display="flex"; }
+function closeZoom() { document.getElementById("zoomBg").style.display="none"; }
+</script>
+
+</body>
+</html>
+

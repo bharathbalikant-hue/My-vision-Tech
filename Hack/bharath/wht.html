@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coder Mart</title>
+
+  <style>
+    /* Reset */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* Background Video */
+
+    .bg-video {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -2; /* Behind everything */
+    }
+
+    /* Intro Screen */
+    #intro {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: rgba(0,0,0,0.5);
+      color: white;
+      font-size: 2rem;
+      text-align: center;
+      z-index: 9999;
+      opacity: 1;
+      transition: opacity 1.2s ease-out;
+    }
+
+    /* Main content */
+    #main {
+      position: relative;
+      z-index: 10;
+      padding: 40px;
+      display: none; /* Hidden until intro ends */
+      color: white;
+      font-size: 1.5rem;
+      text-align: center;
+    }
+
+    /* Hide Intro */
+    .hidden {
+      opacity: 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Background Video -->
+  <video class="bg-video" autoplay muted loop>
+    <source src="salar.mp4.mp4" type="video/mp4">
+  </video>
+
+  <!-- Intro Animation -->
+  <div id="intro">
+    <h1>✨ WELCOME TO CODER MART ✨</h1>
+    <p>Loading your experience...</p>
+  </div>
+
+  <!-- Main Website Content -->
+  <div id="main">
+    <h1>Main Website Content</h1>
+    <p>Your full website now works perfectly with a background video.</p>
+  </div>
+
+  <script>
+    const intro = document.getElementById("intro");
+    const main = document.getElementById("main");
+
+    setTimeout(() => {
+      intro.classList.add("hidden");
+
+      setTimeout(() => {
+        intro.style.display = "none";
+        main.style.display = "block";
+      }, 1200);
+
+    }, 3500); // Intro time
+  </script>
+
+</body>
+</html>
+

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Glow Highlight Image</title>
+
+<style>
+body {
+    background: #0a0a0a;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+img {
+    width: 300px;
+    border-radius: 20px;
+    animation: glow 2s infinite alternate;
+}
+
+@keyframes glow {
+    0% { box-shadow: 0 0 10px #00eaff; }
+    100% { box-shadow: 0 0 30px #00eaff; }
+}
+</style>
+</head>
+<body>
+
+<img src="thing as.png">
+</body>
+</html>
+==============================================================
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Zoom Highlight</title>
+
+<style>
+body {
+    background: linear-gradient(to right, #111, #222);
+    display: flex;
+    justify-content: center;
+    padding: 100px;
+}
+
+.container {
+    padding: 20px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+    transition: 0.5s;
+}
+
+.container:hover {
+    background: rgba(0,255,255,0.2);
+}
+
+img {
+    width: 280px;
+    transition: transform .5s ease;
+}
+
+img:hover {
+    transform: scale(1.1);
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <img src="ChatGPT Image Nov 23, 2025, 03_58_30 PM.png">
+</div>
+
+</body>
+</html>
+
+=================================================
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hanging Swing Image</title>
+
+<style>
+body {
+    background: #111;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.hang {
+    width: 260px;
+    animation: swing 3s infinite ease-in-out;
+    transform-origin: top center;
+}
+
+@keyframes swing {
+    0% { transform: rotate(5deg); }
+    50% { transform: rotate(-5deg); }
+    100% { transform: rotate(5deg); }
+}
+</style>
+</head>
+<body>
+
+<img class="hang" src="moon.jpeg">
+
+</body>
+</html>
+
